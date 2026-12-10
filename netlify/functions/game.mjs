@@ -204,19 +204,19 @@ async function askGateway(g, who, questionText, history) {
   } finally { clearTimeout(timer); }
 }
 
-exports.handler = async function (event) {
+export default async (req, context) => {
   const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
   let body = {};
-  try { body = JSON.parse(event.body || "{}"); } catch (e) { /* empty */ }
+  try { body = JSON.parse((await req.text()) || "{}"); } catch (e) { /* empty */ }
   const seed = (body.seed >>> 0) || 1;
   const g = buildGame(seed);
   const action = body.action || "start";
 
   if (action === "start") {
-    return { statusCode: 200, headers, body: JSON.stringify({
+    return new Response(JSON.stringify({
       cast: publicCast(g), intros: introMessages(g), scam: scamMessage(g),
       questions: QUESTIONS, budget: 8, gateway: diag,
-    }) };
+    }), { status: 200, headers });
   }
 
   if (action === "ask") {
@@ -228,7 +228,7 @@ exports.handler = async function (event) {
     const out = { from: who, text: answer, source: ai ? "ai-gateway" : "scripted", gateway: diag };
     // Impostor applies pressure after the player's 3rd and 6th question.
     if (body.asked === 3 || body.asked === 6) out.pressure = pressureMessage(g);
-    return { statusCode: 200, headers, body: JSON.stringify(out) };
+    return new Response(JSON.stringify(out), { status: 200, headers });
   }
 
   if (action === "accuse") {
@@ -239,12 +239,12 @@ exports.handler = async function (event) {
       `The real ${p.name} joined in ${p.joined}, drinks ${p.drink}, and has ${p.pet}. The impostor got these wrong.`,
       "Urgency plus secrecy plus money or codes: stop and verify through a channel you already trust.",
     ]);
-    return { statusCode: 200, headers, body: JSON.stringify({
+    return new Response(JSON.stringify({
       correct, impostor: g.impostor, impostorName: p.name, scamAsk: g.scam.ask, flags, gateway: diag,
-    }) };
+    }), { status: 200, headers });
   }
 
-  return { statusCode: 400, headers, body: JSON.stringify({ error: "unknown action" }) };
+  return new Response(JSON.stringify({ error: "unknown action" }), { status: 400, headers });
 };
 
-exports._test = { buildGame, scriptedAnswer, introMessages, scamMessage, QUESTIONS };
+export const _test = { buildGame, scriptedAnswer, introMessages, scamMessage, QUESTIONS };
