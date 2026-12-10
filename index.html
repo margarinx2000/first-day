@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>First Day — one of your new teammates is a scammer</title>
+<meta name="description" content="Your first day at a new job. Five teammates welcome you in the group chat. One is an impostor who wants your money before 5pm. Interrogate them. Accuse one.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <div class="title">
+      <h1>First Day</h1>
+      <p>One of your five new teammates is a scammer.</p>
+    </div>
+    <div class="clock" aria-label="Time">
+      <span id="clockTime">9:00</span>
+      <small>deadline 5:00 PM</small>
+    </div>
+  </header>
+
+  <section id="cast" aria-label="Your teammates"></section>
+
+  <section id="chat" aria-live="polite"></section>
+
+  <section id="controls">
+    <div id="budget"></div>
+    <div id="askRow">
+      <label for="whoSelect">Ask</label>
+      <select id="whoSelect"></select>
+    </div>
+    <div id="chips"></div>
+    <form id="freeForm">
+      <input id="freeText" type="text" maxlength="200" placeholder="…or type your own question" autocomplete="off">
+      <button type="submit">Ask</button>
+    </form>
+    <button id="accuseBtn" type="button">🚨 Accuse someone</button>
+  </section>
+
+  <section id="accusePanel" hidden>
+    <h2>Who is the impostor?</h2>
+    <p>One accusation. If you are wrong, the real scammer gets away before 5.</p>
+    <div id="accuseList"></div>
+    <button id="accuseCancel" type="button">Not yet, keep asking</button>
+  </section>
+
+  <section id="reveal" hidden></section>
+
+  <footer>
+    <p>Built for Netlify Unwrapped, Work tools. Teammates are played by AI through Netlify AI Gateway, with a scripted cast as fallback. No login, no real money, ever.</p>
+  </footer>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
